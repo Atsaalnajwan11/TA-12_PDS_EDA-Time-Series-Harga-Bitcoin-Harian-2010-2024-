@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bitcoin EDA Dashboard | TA-12</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+    <div class="app-container">
+        <!-- Persistent Top Navigation Bar -->
+        <header class="top-navbar">
+            <div class="navbar-inner">
+                <div class="navbar-left">
+                    <button class="mobile-toggle" id="mobile-toggle" aria-label="Buka menu">☰</button>
+                    <a href="#" class="brand-link" onclick="return false;">
+                        <div class="brand-icon">₿</div>
+                        <div class="brand-title">
+                            <h1>Bitcoin Analytics</h1>
+                            <p>TA-12 Dashboard</p>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Segmented Pill Tab Switcher -->
+                <nav class="segmented-nav" aria-label="Navigasi utama">
+                    <a href="#" class="nav-item active" data-tab="tab-overview">Overview</a>
+                    <a href="#" class="nav-item" data-tab="tab-trends">Trends &amp; Volatility</a>
+                    <a href="#" class="nav-item" data-tab="tab-seasonality">Seasonality</a>
+                    <a href="#" class="nav-item" data-tab="tab-stationarity">Stationarity &amp; ACF</a>
+                    <a href="#" class="nav-item" data-tab="tab-simulator">Simulasi EDA</a>
+                    <a href="#" class="nav-item" data-tab="tab-data">Data &amp; Docs</a>
+                </nav>
+
+                <div class="navbar-right">
+                    <span class="badge">Live Data</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Mobile Drawer (uses #sidebar ID for main.js compatibility) -->
+        <aside class="sidebar-drawer" id="sidebar">
+            <div class="sidebar-panel">
+                <div>
+                    <div class="brand-link">
+                        <div class="brand-icon">₿</div>
+                        <div class="brand-title">
+                            <h1>Bitcoin Analytics</h1>
+                            <p>TA-12 Dashboard</p>
+                        </div>
+                    </div>
+                    <nav class="sidebar-nav-mobile">
+                        <a href="#" class="nav-item active" data-tab="tab-overview">Overview</a>
+                        <a href="#" class="nav-item" data-tab="tab-trends">Trends &amp; Volatility</a>
+                        <a href="#" class="nav-item" data-tab="tab-seasonality">Seasonality</a>
+                        <a href="#" class="nav-item" data-tab="tab-stationarity">Stationarity &amp; ACF</a>
+                        <a href="#" class="nav-item" data-tab="tab-simulator">Simulasi EDA</a>
+                        <a href="#" class="nav-item" data-tab="tab-data">Data &amp; Docs</a>
+                    </nav>
+                </div>
+                <div class="sidebar-footer">
+                    <p><strong>Atsaal Najwan</strong><br>301240012<br>Pemodelan &amp; Simulasi</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-wrapper">
+            <section class="content-area">
+                <!-- Display Hero Header -->
+                <div class="hero-header">
+                    <div>
+                        <span class="hero-kicker">Exploratory Data Analysis • 2010–2024</span>
+                        <h2 class="page-title" id="page-title">Overview &amp; Data Mentah</h2>
+                        <p class="hero-subtitle">Eksplorasi deret waktu harga Bitcoin mencakup tren jangka panjang,
+                            dekomposisi musiman, uji stasioneritas, dan simulasi EDA interaktif.</p>
+                    </div>
+                    <div class="hero-meta">
+                        <strong>Atsaal Najwan</strong><br>
+                        NIM 301240012 • Pemodelan &amp; Simulasi
+                    </div>
+                </div>
+
+                <!-- 1. Overview -->
+                <div id="tab-overview" class="tab-content active">
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <div class="kpi-icon orange">#</div>
+                            <div class="kpi-info"><span class="kpi-label">Total Observasi</span><span
+                                    class="kpi-value">{{ kpis.total_days }}</span></div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-icon blue">📅</div>
+                            <div class="kpi-info"><span class="kpi-label">Periode</span><span class="kpi-value"
+                                    style="font-size:1.05rem">{{ kpis.date_range }}</span></div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-icon green">📈</div>
+                            <div class="kpi-info"><span class="kpi-label">Max Price</span><span class="kpi-value">{{
+                                    kpis.max_price }}</span></div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-icon cyan">📊</div>
+                            <div class="kpi-info"><span class="kpi-label">Volatility</span><span class="kpi-value">{{
+                                    kpis.volatility }}</span></div>
+                        </div>
+                    </div>
+
+                    <div class="viz-card">
+                        <div class="viz-card-header">
+                            <h3>Data Mentah: Linear vs Logaritmik</h3>
+                        </div>
+                        <div class="img-container">
+                            <img src="{{ url_for('serve_figure', filename='01_data_mentah_linear_vs_log.png') }}"
+                                alt="Raw Data Linear vs Log">
+                            <div class="zoom-badge">Klik untuk zoom</div>
+                        </div>
+                        <div class="insight-box">
+                            <div class="insight-header">💡 Key Insight</div>
+                            <p>Skala logaritmik mengungkapkan pertumbuhan eksponensial Bitcoin yang tidak terlihat jelas
+                                pada skala linear, membantu menormalkan varians yang besar dari waktu ke waktu.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Trends & Volatility -->
+                <div id="tab-trends" class="tab-content">
+                    <div class="card-grid">
+                        <div class="viz-card">
+                            <div class="viz-card-header">
+                                <h3>Resampling Mingguan &amp; Bulanan</h3>
+                            </div>
+                            <div class="img-container"><img
+                                    src="{{ url_for('serve_figure', filename='02_resampling_mingguan_bulanan.png') }}"
+                                    alt="Resampling">
+                                <div class="zoom-badge">Klik untuk zoom</div>
+                            </div>
+                            <div class="insight-box">
+                                <div class="insight-header">💡 Key Insight</div>
+                                <p>Resampling membantu meredam noise harian yang ekstrem, memperjelas pola jangka
+                                    panjang (trend) yang terkubur dalam fluktuasi harian.</p>
+                            </div>
+                        </div>
+                        <div class="viz-card">
+                            <div class="viz-card-header">
+                                <h3>Volatilitas Log Return</h3>
+                            </div>
+                            <div class="img-container"><img
+                                    src="{{ url_for('serve_figure', filename='03_volatilitas_log_return.png') }}"
+                                    alt="Volatility">
+                                <div class="zoom-badge">Klik untuk zoom</div>
+                            </div>
+                            <div class="insight-box">
+                                <div class="insight-header">💡 Key Insight</div>
+                                <p>Terdapat fenomena <em>volatility clustering</em> di mana periode dengan fluktuasi
+                                    tinggi cenderung berlanjut, yang paling jelas terlihat pada fase <em>bull market</em>
+                                    dan <em>crash</em>.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Seasonality -->
+                <div id="tab-seasonality" class="tab-content">
+                    <div class="card-grid">
+                        <div class="viz-card">
+                            <div class="viz-card-header">
+                                <h3>Dekomposisi Multiplicative</h3>
+                            </div>
+                            <div class="img-container"><img
+                                    src="{{ url_for('serve_figure', filename='04_dekomposisi_multiplicative.png') }}"
+                                    alt="Decomposition">
+                                <div class="zoom-badge">Klik untuk zoom</div>
+                            </div>
+                            <div class="insight-box">
+                                <div class="insight-header">💡 Key Insight</div>
+                                <p>Mengidentifikasi trend yang mendominasi dataset dengan pengaruh seasonal yang relatif
+                                    kecil dibandingkan komponen trend.</p>
+                            </div>
+                        </div>
+                        <div class="viz-card">
+                            <div class="viz-card-header">
+                                <h3>Indeks Musiman Bulanan</h3>
+                            </div>
+                            <div class="img-container"><img
+                                    src="{{ url_for('serve_figure', filename='05_indeks_musiman_bulanan.png') }}"
+                                    alt="Seasonality">
+                                <div class="zoom-badge">Klik untuk zoom</div>
+                            </div>
+                            <div class="insight-box">
+                                <div class="insight-header">💡 Key Insight</div>
+                                <p>Analisis indeks musiman menunjukkan pola bulanan yang lemah, mengonfirmasi bahwa
+                                    pergerakan Bitcoin lebih dipengaruhi <em>market cycle</em> daripada <em>seasonal
+                                        effect</em> tahunan.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. Stationarity -->
+                <div id="tab-stationarity" class="tab-content">
+                    <div class="card-grid">
+                        <div class="viz-card">
+                            <div class="viz-card-header">
+                                <h3>Rolling Statistics</h3>
+                            </div>
+                            <div class="img-container"><img
+                                    src="{{ url_for('serve_figure', filename='07_rolling_statistics.png') }}"
+                                    alt="Rolling">
+                                <div class="zoom-badge">Klik untuk zoom</div>
+                            </div>
+                            <div class="insight-box">
+                                <div class="insight-header">💡 Key Insight</div>
+                                <p>Rolling mean dan standard deviation menunjukkan harga asli tidak stasioner, di mana
+                                    rata-rata dan varians tidak konstan sepanjang waktu.</p>
+                            </div>
+                        </div>
+                        <div class="viz-card">
+                            <div class="viz-card-header">
+                                <h3>ACF: Close vs Log Return</h3>
+                            </div>
+                            <div class="img-container"><img
+                                    src="{{ url_for('serve_figure', filename='08_acf_close_vs_log_return.png') }}"
+                                    alt="ACF">
+                                <div class="zoom-badge">Klik untuk zoom</div>
+                            </div>
+                            <div class="insight-box">
+                                <div class="insight-header">💡 Key Insight</div>
+                                <p>Transformasi <em>Log Return</em> secara drastis mengubah autokorelasi, membuatnya jauh
+                                    lebih stasioner untuk keperluan pemodelan statistik seperti ARIMA.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. Simulator (Dark Forest Ink Section Card + Inset White Controls) -->
+                <div id="tab-simulator" class="tab-content">
+                    <div class="dark-section-card">
+                        <div class="dark-section-header">
+                            <h3>Panel Kontrol Simulasi EDA</h3>
+                            <p>Atur rentang tanggal, frekuensi resampling, skala transformasi, rolling window, dan model
+                                dekomposisi secara langsung.</p>
+                        </div>
+                        <div class="inset-white-card">
+                            <div class="sim-controls-grid">
+                                <div class="control-field">
+                                    <label class="control-label" for="sim-start">Tanggal Mulai</label>
+                                    <input type="date" id="sim-start" class="input-control" value="2010-07-18"
+                                        min="2010-07-18" max="2024-05-23">
+                                </div>
+                                <div class="control-field">
+                                    <label class="control-label" for="sim-end">Tanggal Akhir</label>
+                                    <input type="date" id="sim-end" class="input-control" value="2024-05-23"
+                                        min="2010-07-18" max="2024-05-23">
+                                </div>
+                                <div class="control-field">
+                                    <label class="control-label" for="sim-freq">Frekuensi Resampling</label>
+                                    <select id="sim-freq" class="input-control">
+                                        <option value="D">Harian (D)</option>
+                                        <option value="W">Mingguan (W)</option>
+                                        <option value="M">Bulanan (M)</option>
+                                    </select>
+                                </div>
+                                <div class="control-field">
+                                    <label class="control-label" for="sim-scale">Skala Nilai</label>
+                                    <select id="sim-scale" class="input-control">
+                                        <option value="linear">Skala Linear</option>
+                                        <option value="log">Skala Log</option>
+                                    </select>
+                                </div>
+                                <div class="control-field">
+                                    <label class="control-label" for="sim-window">Rolling Window</label>
+                                    <input type="number" id="sim-window" class="input-control"
+                                        placeholder="Window (ex: 30)" value="30" min="1">
+                                </div>
+                                <div class="control-field">
+                                    <label class="control-label" for="sim-decomp">Model Dekomposisi</label>
+                                    <select id="sim-decomp" class="input-control">
+                                        <option value="multiplicative">Multiplicative</option>
+                                        <option value="additive">Additive</option>
+                                    </select>
+                                </div>
+                                <div class="control-field">
+                                    <button id="btn-run-sim" class="btn">Jalankan Simulasi</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="sim-alert" style="display:none; margin-bottom: 20px;"></div>
+
+                    <div id="sim-results" style="display:none;">
+                        <div class="kpi-grid" id="sim-kpis"></div>
+                        <div class="viz-card" style="margin-bottom: 24px;">
+                            <div class="viz-card-header">
+                                <h3>Grafik Harga &amp; Rolling Stats</h3>
+                            </div>
+                            <div style="position: relative; height: 360px; padding: 16px;">
+                                <canvas id="chart-main"></canvas>
+                            </div>
+                        </div>
+                        <div class="viz-card">
+                            <div class="viz-card-header">
+                                <h3 id="decomp-title">Dekomposisi</h3>
+                            </div>
+                            <div style="position: relative; height: 360px; padding: 16px;">
+                                <canvas id="chart-decomp"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6. Data & Docs -->
+                <div id="tab-data" class="tab-content">
+                    <div class="viz-card">
+                        <div class="data-controls">
+                            <div class="control-group">
+                                <input type="text" id="table-search" class="input-control"
+                                    placeholder="Cari tanggal atau harga...">
+                                <input type="date" id="filter-start" class="input-control">
+                                <input type="date" id="filter-end" class="input-control">
+                                <button id="btn-reset" class="btn btn-secondary">Reset</button>
+                            </div>
+                            <div class="control-group">
+                                <select id="per-page" class="input-control">
+                                    <option value="15">15</option>
+                                    <option value="50">50</option>
+                                    <option value="100">100</option>
+                                </select>
+                                <a href="{{ url_for('download_csv') }}" class="btn">Download CSV</a>
+                                <a href="{{ url_for('download_notebook') }}" class="btn btn-secondary">Download .ipynb</a>
+                            </div>
+                        </div>
+                        <div class="table-wrapper">
+                            <table class="custom-table">
+                                <thead>
+                                    <tr>
+                                        <th>Tanggal</th>
+                                        <th>Close</th>
+                                        <th>Open</th>
+                                        <th>High</th>
+                                        <th>Low</th>
+                                        <th>Volume</th>
+                                        <th>Market Cap</th>
+                                        <th>Log Return</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-body">
+                                    <!-- Data rows injected by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="pagination-container">
+                            <div id="page-info">Halaman 1 dari 1</div>
+                            <div class="pagination-btns">
+                                <button id="btn-prev" class="btn btn-secondary">Prev</button>
+                                <button id="btn-next" class="btn btn-secondary">Next</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="doc-grid">
+                        <div class="doc-card">
+                            <h3>Tentang Proyek</h3>
+                            <ul class="doc-list">
+                                <li><strong>Analisis:</strong> Eksplorasi Data Deret Waktu Bitcoin (2010–2024).</li>
+                                <li><strong>Metodologi:</strong> Part 1 (Preprocessing), Part 2 (Visual), Part 3
+                                    (Dekomposisi), Part 4 (Statistik Stasioner).</li>
+                                <li><strong>Temuan Kunci:</strong> Tren naik sangat kuat (~0,99). Harga <code>Close</code>
+                                    tidak stasioner; <em>Log Return</em> stasioner dengan volatilitas menurun.</li>
+                            </ul>
+                        </div>
+                        <div class="doc-card doc-card-dark">
+                            <h3>Dependensi</h3>
+                            <div>
+                                {% for req in requirements %}
+                                <span class="req-badge">{{ req }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="image-modal">
+        <button class="modal-close" id="modal-close">&times;</button>
+        <div class="modal-content">
+            <img id="modal-img" src="" alt="Zoom">
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/simulator.js') }}"></script>
+</body>
+
+</html>
